@@ -1,17 +1,17 @@
 # Lab 2: AWS IoT Core with mutual TLS
 
-In this lab we connected the Arduino to AWS IoT Core over an encrypted connection where both the board and AWS
-check each other's certificates.
+The Arduino connects to AWS IoT Core over an encrypted connection where the board and AWS both check each other's
+certificates.
 
 ## Giving the board an identity
 
-1. The MKR WiFi 1010 has an ECCX08 crypto chip. We used it to create a private and public key pair. The private
-   key is created inside the chip and stays there.
-2. We ran the `ECCX08CSR` example from the `ArduinoECCX08` library to get a certificate signing request (CSR)
-   with the public key.
-3. In AWS IoT Core we created a thing, uploaded the CSR and got a device certificate back.
-4. We attached an IoT policy to the certificate and activated it.
-5. We put the certificate into [AWS_IoT.ino](AWS_IoT/AWS_IoT.ino) and the board connected to our AWS IoT endpoint on port 8883.
+1. The MKR WiFi 1010 has an ECCX08 crypto chip, which creates the private and public key pair. The private key is
+   created inside the chip and stays there.
+2. The `ECCX08CSR` example from the `ArduinoECCX08` library outputs a certificate signing request (CSR) with the
+   public key.
+3. In AWS IoT Core, a new thing is created from the CSR and AWS returns a device certificate.
+4. An IoT policy is attached to the certificate, and the certificate is activated.
+5. The certificate goes into [AWS_IoT.ino](AWS_IoT/AWS_IoT.ino), and the board connects to the AWS IoT endpoint on port 8883.
 
 ## How the connection works
 
@@ -34,13 +34,13 @@ sequenceDiagram
 
 ## Results
 
-- The board publishes `{"message": "hello world"}` every 5 seconds to `saiot/19/<group>/outgoing`, and we could
-  see the messages in the AWS IoT MQTT test client.
-- Messages we published from the console showed up on the board.
-- We also registered a second thing with a certificate made in the AWS console and connected to it from Linux
-  with `mosquitto_pub` and `mosquitto_sub`, using the certificate, the private key and the Amazon Root CA.
+- The board publishes `{"message": "hello world"}` every 5 seconds to `saiot/19/<group>/outgoing`, and the
+  messages show up in the AWS IoT MQTT test client.
+- Messages published from the console show up on the board.
+- A second thing, with a certificate created in the AWS console, was connected from Linux with `mosquitto_pub` and
+  `mosquitto_sub` using the certificate, the private key and the Amazon Root CA.
 
-## Pros and cons we discussed
+## Pros and cons of mutual TLS
 
 | Pros | Cons |
 |---|---|
