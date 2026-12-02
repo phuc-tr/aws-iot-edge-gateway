@@ -53,6 +53,6 @@ The device printed `Status changed to on!` and `Status changed to off!`, and the
 
 ## Problems along the way
 
-- The first Raspberry Pi couldn't install the AWS IoT SDK, so after a few tries everything moved to another Pi.
-- The lab instructions only described the goal, so figuring out the three parts of the MQTT bridge took some
-  reading of the AWS docs. Most of the early problems came from missing mapping rules.
+- The first Raspberry Pi couldn't install the AWS IoT SDK, so after a few tries we moved everything to another Pi.
+- The lab instructions only described the goal, so we had to read the AWS docs to figure out how the three
+  parts of the MQTT bridge work. Most of the early problems came from missing mapping rules.

@@ -7,10 +7,10 @@
 ![AWS IoT Greengrass](https://img.shields.io/badge/AWS-IoT%20Greengrass%20v2-FF9900?logo=amazonaws&logoColor=white)
 ![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-A22846?logo=raspberrypi&logoColor=white)
 
-Four labs from the Software Architecture for IoT course at Åbo Akademi University (autumn 2024), done in a team
-of three with Abhinandan Roul and Ha Nguyen.
+These are four labs we did in the Software Architecture for IoT course at Åbo Akademi University (autumn 2024).
+I worked on them in a team of three with Abhinandan Roul and Ha Nguyen.
 
-Each lab builds on the previous one. It starts with an Arduino sending temperature readings over MQTT to a public
+Each lab builds on the previous one. We started with an Arduino sending temperature readings over MQTT to a public
 broker. The same board then connects to AWS IoT Core using certificates and mutual TLS. After that, a Raspberry Pi
 becomes an AWS IoT Greengrass gateway that devices connect to locally. The last lab adds a Greengrass component
 on the Pi that passes commands between AWS and a local device.
@@ -50,11 +50,11 @@ component sends the new status back to AWS where it shows up in the console.
 - Connecting to the gateway took between 0.85 and 2.24 seconds over three runs. Ping to the Pi on the same Wi-Fi
   ranged from 26 ms to 1.7 s. Most of the connection time goes into the TLS handshake and setting up the MQTT
   session, so a device should keep its connection open and reuse it.
-- A test device called Snoopy could still connect to the gateway and send messages after its certificate was
-  deactivated. Most likely the gateway kept trusting the certificate it had already accepted. Revoking a device in
+- We deactivated the certificate of a test device called Snoopy, and it could still connect to the gateway and
+  send messages. Most likely the gateway kept trusting the certificate it had already accepted. Revoking a device in
   AWS should also stop it at the gateway, so this needs a closer look.
-- Setting everything up in the AWS console took a lot of clicking. For many devices it would make sense to script
-  it with the AWS CLI or CloudFormation and use fleet provisioning.
+- Setting everything up in the AWS console took a lot of clicking. For many devices we would script it with the
+  AWS CLI or CloudFormation and use fleet provisioning.
 - All the message routing lives in one file, [mqtt-bridge-config.json](lab4-edge-computing/greengrass-component/mqtt-bridge-config.json),
   so changing where messages go doesn't require touching the device or component code.
 

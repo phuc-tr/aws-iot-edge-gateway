@@ -5,10 +5,11 @@ forwards their messages to AWS IoT Core.
 
 ## Setup
 
-1. Java and Python installed on the Raspberry Pi, then the Greengrass v2 installer run on it. The installer
+1. We installed Java and Python on the Raspberry Pi and ran the Greengrass v2 installer. The installer
    creates the core device, a thing group and the policies it needs.
-2. A thing called `simthing_Group-I-Turku` created with its certificate and keys, with a laptop playing that device.
-3. The device linked to the core, with the client device auth, local MQTT broker and MQTT bridge components deployed.
+2. A thing called `simthing_Group-I-Turku` was created with its certificate and keys, and a laptop acted as that device.
+3. The device was linked to the core, and the client device auth, local MQTT broker and MQTT bridge components
+   were deployed to it.
 4. The laptop uses cloud discovery to get the address of the gateway, then connects to the Pi.
 
 ## Discovery and connection
@@ -59,8 +60,8 @@ and keep the connection open.
 
 ## Device with a deactivated certificate
 
-A third device called Snoopy had its certificate deactivated in AWS IoT Core. Connected through the gateway, it
-could still publish and receive messages. Most likely the gateway kept trusting the certificate it had already
+We made a third device called Snoopy and deactivated its certificate in AWS IoT Core. Connected through the
+gateway, it could still publish and receive messages. Most likely the gateway kept trusting the certificate it had already
 accepted. In a real system it would be important to know how long a revoked certificate keeps working at the gateway.
 
 ## Running it

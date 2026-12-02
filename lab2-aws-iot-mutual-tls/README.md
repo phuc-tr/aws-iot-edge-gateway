@@ -9,7 +9,7 @@ certificates.
    created inside the chip and stays there.
 2. The `ECCX08CSR` example from the `ArduinoECCX08` library outputs a certificate signing request (CSR) with the
    public key.
-3. In AWS IoT Core, a new thing is created from the CSR and AWS returns a device certificate.
+3. In AWS IoT Core we created a new thing from the CSR and got a device certificate back.
 4. An IoT policy is attached to the certificate, and the certificate is activated.
 5. The certificate goes into [AWS_IoT.ino](AWS_IoT/AWS_IoT.ino), and the board connects to the AWS IoT endpoint on port 8883.
 

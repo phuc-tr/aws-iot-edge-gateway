@@ -22,7 +22,7 @@ The board subscribes to `saiot/<group>/command` and replies on `saiot/<group>/re
 | `TEMP` | The board takes 10 readings 100 ms apart, averages them, converts the value to °C and publishes it |
 | Anything else | Nothing |
 
-The starter code sent the temperature every second. It was changed to only send the temperature after a `TEMP`
+The starter code sent the temperature every second. We changed it to only send the temperature after a `TEMP`
 command, which means less traffic and less power used.
 
 ## Trying it
