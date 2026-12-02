@@ -1,46 +1,46 @@
-# Lab 4: Edge computing with a custom Greengrass component
+# Lab 4: Edge computing with a Greengrass component
 
-**Goal:** move control logic from the cloud to the gateway. A cloud command should reach a local device
-through code running on the Raspberry Pi, and the device's acknowledgement should come back the same way.
+In this lab we wrote a Greengrass component that runs on the Raspberry Pi. When we send a command from AWS, the
+component forwards it to the local device, waits for the device to reply and sends the new status back to AWS.
 
 ## Message flow
 
 ```mermaid
 sequenceDiagram
-    participant O as Operator (AWS IoT MQTT client)
-    participant G as Greengrass component (Raspberry Pi)
-    participant D as Client device (simThing)
+    participant O as AWS IoT MQTT test client
+    participant G as Our component on the Raspberry Pi
+    participant D as Device (simThing)
 
-    O->>G: group-I-Turku/system/change_status  {"message": "on"}
+    O->>G: group-I-Turku/system/change_status {"message": "on"}
     G->>D: group-I-Turku/thing/set_status
-    D->>D: print "Status changed to on!"
+    D->>D: Print "Status changed to on!"
     D->>G: group-I-Turku/thing/status
     G->>O: group-I-Turku/system/status
 ```
 
-## The three pieces
+## The three parts
 
-### 1. Topic routing: [`mqtt-bridge-config.json`](greengrass-component/mqtt-bridge-config.json)
+### Topic routing in [mqtt-bridge-config.json](greengrass-component/mqtt-bridge-config.json)
 
-The Greengrass MQTT bridge has three message buses: **IotCore** (cloud), **LocalMqtt** (devices) and
-**Pubsub** (components on the gateway, via IPC). Six mapping rules connect them so that:
+The Greengrass MQTT bridge moves messages between three places: IotCore (AWS), LocalMqtt (the devices) and
+Pubsub (the components on the Pi). We added six mapping rules so that:
 
-- cloud `change_status` reaches the component (`IotCore → Pubsub`)
-- the component's `set_status` reaches the device (`Pubsub → LocalMqtt`)
-- the device's replies reach the component, and the component's replies reach the cloud
+- `change_status` from AWS reaches our component
+- `set_status` from our component reaches the device
+- the device's reply reaches our component, and our component's reply reaches AWS
 
-Because of the `+` wildcards, one rule set works for every device in the group.
+The topics use the `+` wildcard, so the same rules work for every device in the group.
 
-### 2. Edge controller: [`hello_world_subscriber.py`](greengrass-component/artifacts/MyHelloWorldSubscriber/1.0.0/hello_world_subscriber.py)
+### The component, [hello_world_subscriber.py](greengrass-component/artifacts/MyHelloWorldSubscriber/1.0.0/hello_world_subscriber.py)
 
-A long-running Greengrass component using `GreengrassCoreIPCClientV2`:
+The component uses `GreengrassCoreIPCClientV2`. It:
 
 - subscribes to `system/change_status` and forwards each command to `thing/set_status`
-- subscribes to `thing/status` and mirrors it to `system/status`, so the cloud sees the confirmed device state
-- handles errors per message, so one bad message does not crash the component
+- subscribes to `thing/status` and forwards it to `system/status`, so we can see the device's status in AWS
+- catches errors for each message, so one bad message doesn't stop the component
 
-It is packaged with a [component recipe](greengrass-component/recipes/MyHelloWorldSubscriber-1.0.0.json) that
-declares its IPC permissions and lifecycle (install the SDK, run the script), and deployed locally:
+The [recipe](greengrass-component/recipes/MyHelloWorldSubscriber-1.0.0.json) gives the component permission to
+publish and subscribe, installs the SDK and starts the script. We deployed it with the Greengrass CLI:
 
 ```bash
 sudo /greengrass/v2/bin/greengrass-cli deployment create \
@@ -49,24 +49,23 @@ sudo /greengrass/v2/bin/greengrass-cli deployment create \
 sudo tail -f /greengrass/v2/logs/MyHelloWorldSubscriber.log
 ```
 
-### 3. Client device: [`basic_discovery.py`](client-device/basic_discovery.py)
+### The device, [basic_discovery.py](client-device/basic_discovery.py)
 
-The SDK discovery sample, extended so that on each `set_status` message it parses the JSON, applies the new
-status and publishes an acknowledgement on `thing/status` with QoS 1.
+We changed the discovery sample from the AWS SDK so that when it gets a `set_status` message, it reads the JSON,
+prints the new status and publishes a reply on `thing/status` with QoS 1.
 
 ## Result
 
-The component log on the Raspberry Pi shows `on` and `off` commands from the cloud being received and
-forwarded to the device within milliseconds:
+The component log on the Pi shows the `on` and `off` commands from AWS coming in and being forwarded to the device
+about 10 ms later:
 
 ![Greengrass component log](../docs/images/lab4-greengrass-component-log.png)
 
-The device printed `Status changed to on!` / `Status changed to off!`, and the operator saw the mirrored state
-on `group-I-Turku/system/status`.
+The device printed `Status changed to on!` and `Status changed to off!`, and we saw the status messages on
+`group-I-Turku/system/status` in the AWS console.
 
-## Problems we solved
+## Problems we ran into
 
-- **A faulty gateway.** The first Raspberry Pi could not install the AWS IoT SDK. After ruling out our own
-  configuration, we moved the setup to a replacement device.
-- **Missing documentation.** The lab gave only the goal, so we worked out the bridge's three-bus model
-  (IotCore / LocalMqtt / Pubsub) from the AWS docs. Most early failures were missing mapping rules, not code bugs.
+- Our first Raspberry Pi couldn't install the AWS IoT SDK. After a few tries we moved everything to another Pi.
+- The lab instructions only described the goal, so we had to read the AWS docs to understand how the three parts
+  of the MQTT bridge work. Most of our early problems came from missing mapping rules.
