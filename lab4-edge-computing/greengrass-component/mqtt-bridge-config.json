@@ -1,0 +1,37 @@
+{
+  "reset": [],
+  "merge": {
+    "mqttTopicMapping": {
+      "HelloWorldIotCoreMapping": {
+        "topic": "group-I-Turku/+/hello/world",
+        "source": "LocalMqtt",
+        "target": "IotCore"
+      },
+      "HelloWorldPubsubMapping": {
+        "topic": "group-I-Turku/+/hello/world",
+        "source": "LocalMqtt",
+        "target": "Pubsub"
+      },
+      "ChangeStatusIotCoreMapping": {
+        "topic": "group-I-Turku/+/change_status",
+        "source": "IotCore",
+        "target": "LocalMqtt"
+      },
+      "SetStatusPubsubMapping": {
+        "topic": "group-I-Turku/+/set_status",
+        "source": "Pubsub",
+        "target": "LocalMqtt"
+      },
+      "IotCore_to_Pub": {
+        "topic": "group-I-Turku/+/change_status",
+        "source": "IotCore",
+        "target": "Pubsub"
+      },
+      "NewStatusPubsub": {
+        "topic": "group-I-Turku/+/set_status",
+        "source": "LocalMqtt",
+        "target": "Pubsub"
+      }
+    }
+  }
+}

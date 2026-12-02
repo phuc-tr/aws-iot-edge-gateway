@@ -1,0 +1,36 @@
+{
+  "RecipeFormatVersion": "2020-01-25",
+  "ComponentName": "MyHelloWorldSubscriber",
+  "ComponentVersion": "1.0.0",
+  "ComponentDescription": "Edge controller: relays status commands between the cloud and local client devices over Greengrass IPC.",
+  "ComponentPublisher": "group-I-Turku",
+  "ComponentConfiguration": {
+    "DefaultConfiguration": {
+      "accessControl": {
+        "aws.greengrass.ipc.pubsub": {
+          "MyHelloWorldSubscriber:pubsub:1": {
+            "policyDescription": "Allows the component to subscribe and publish to local pub/sub topics.",
+            "operations": [
+              "aws.greengrass#SubscribeToTopic",
+              "aws.greengrass#PublishToTopic"
+            ],
+            "resources": [
+              "*"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "Manifests": [
+    {
+      "Platform": {
+        "os": "linux"
+      },
+      "Lifecycle": {
+        "install": "python3 -m pip install --user awsiotsdk --break-system-packages",
+        "run": "python3 -u {artifacts:path}/hello_world_subscriber.py"
+      }
+    }
+  ]
+}
